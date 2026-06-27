@@ -1,0 +1,17 @@
+# Entornos virtuales y Caché
+venv/
+env/
+__pycache__/
+*.pyc
+
+# Bases de datos pesadas (Se quedan locales)
+*.db
+*.sqlite
+
+# Archivos de memoria dinámica
+*_memoria_*.json
+*_cache_*.json
+*_speed_*.json
+
+# VSCode local
+.vscode/workspace.xml
