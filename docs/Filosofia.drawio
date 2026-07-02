@@ -1,0 +1,78 @@
+<mxfile host="65bd71144e">
+    <diagram name="Manifiesto Stella Arolit" id="phil123">
+        <mxGraphModel dx="777" dy="603" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="H1" value="El Estudiante" style="ellipse;whiteSpace=wrap;html=1;fillColor=#1abc9c;fontColor=#ffffff;strokeColor=#16a085;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="340" y="40" width="120" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="Q" value="La Pregunta" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="340" y="160" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="S" value="Stella Arolit" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e67e22;fontColor=#ffffff;strokeColor=#d35400;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="340" y="240" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="MotorBox" value="El Motor M.A.R.I.A." style="swimlane;whiteSpace=wrap;html=1;startSize=23;" parent="1" vertex="1">
+                    <mxGeometry x="280" y="320" width="240" height="210" as="geometry"/>
+                </mxCell>
+                <mxCell id="C" value="Comprende" style="rounded=0;whiteSpace=wrap;html=1;" parent="MotorBox" vertex="1">
+                    <mxGeometry x="60" y="40" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="B" value="Busca (Offline)" style="rounded=0;whiteSpace=wrap;html=1;" parent="MotorBox" vertex="1">
+                    <mxGeometry x="60" y="100" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="R" value="Razona / Sintetiza" style="rounded=0;whiteSpace=wrap;html=1;" parent="MotorBox" vertex="1">
+                    <mxGeometry x="60" y="160" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="p4" parent="MotorBox" source="C" target="B" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p5" parent="MotorBox" source="B" target="R" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="E" value="Explica al Usuario" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e67e22;fontColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="340" y="560" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="A" value="Aprendizaje" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="340" y="640" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="N" value="Notas Markdown" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="340" y="720" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="W" value="El Mundo Avanza" style="ellipse;whiteSpace=wrap;html=1;fillColor=#34495e;fontColor=#ffffff;strokeColor=#2c3e50;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="340" y="800" width="120" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="p1" parent="1" source="H1" target="Q" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p2" parent="1" source="Q" target="S" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p3" parent="1" source="S" target="C" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p6" parent="1" source="R" target="E" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p7" parent="1" source="E" target="A" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p8" parent="1" source="A" target="N" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p9" parent="1" source="N" target="W" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="p10" parent="1" source="W" target="H1" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="200" y="840"/>
+                            <mxPoint x="200" y="80"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

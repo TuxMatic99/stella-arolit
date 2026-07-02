@@ -1,0 +1,99 @@
+<mxfile host="65bd71144e">
+    <diagram name="Roadmap Stella Arolit" id="xyz123">
+        <mxGraphModel dx="914" dy="709" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="A" value="INICIO DEL PROYECTO" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#2c3e50;fontColor=#ffffff;strokeColor=#34495e;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="340" y="40" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="B" value="FASE 0: Preparación del Laboratorio" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#27ae60;fontColor=#ffffff;strokeColor=#2ecc71;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="320" y="120" width="200" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="B1" value="VSCode Optimizado" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="180" y="200" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="B2" value="Perfil Estricto" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="360" y="200" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="B3" value="Git Init" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="540" y="200" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="C" value="FASE 1: Arquitectura Core" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e67e22;fontColor=#ffffff;strokeColor=#d35400;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="320" y="280" width="200" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="C1" value="Extracción de Constantes" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="180" y="360" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="C2" value="Separación Enrutador" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="360" y="360" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="C3" value="Aislamiento RAG" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="540" y="360" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="D" value="FASE 2: Interfaz Terminal (TUI)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#7f8c8d;fontColor=#ffffff;strokeColor=#95a5a6;dashed=1;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="320" y="440" width="200" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="D1" value="Menú Bienvenida" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="270" y="520" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="D2" value="Chat Continuo" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="520" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="E" value="FASE 3: Sistema de Estudio" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#7f8c8d;fontColor=#ffffff;strokeColor=#95a5a6;dashed=1;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="320" y="600" width="200" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="E1" value="Comando /nota" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="270" y="680" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="E2" value="Exportar Markdown" style="rounded=0;whiteSpace=wrap;html=1;" parent="1" vertex="1">
+                    <mxGeometry x="450" y="680" width="120" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="eAB" parent="1" source="A" target="B" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eBB1" parent="1" source="B" target="B1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eBB2" parent="1" source="B" target="B2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eBB3" parent="1" source="B" target="B3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eBC" style="exitX=0.5;exitY=1;exitDx=0;exitDy=0;" parent="1" source="B2" target="C" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <mxPoint x="420" y="240" as="sourcePoint"/>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="eCC1" parent="1" source="C" target="C1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCC2" parent="1" source="C" target="C2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCC3" parent="1" source="C" target="C3" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eCD" style="exitX=0.5;exitY=1;exitDx=0;exitDy=0;" parent="1" source="C2" target="D" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eDD1" parent="1" source="D" target="D1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eDD2" parent="1" source="D" target="D2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eDE" parent="1" source="D" target="E" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eEE1" parent="1" source="E" target="E1" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="eEE2" parent="1" source="E" target="E2" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

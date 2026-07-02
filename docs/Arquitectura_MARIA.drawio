@@ -1,0 +1,81 @@
+<mxfile host="65bd71144e">
+    <diagram name="Arquitectura Stella Arolit" id="arch123">
+        <mxGraphModel dx="914" dy="709" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+            <root>
+                <mxCell id="0"/>
+                <mxCell id="1" parent="0"/>
+                <mxCell id="U" value="Usuario" style="ellipse;whiteSpace=wrap;html=1;fillColor=#3498db;fontColor=#ffffff;strokeColor=#2980b9;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="40" y="240" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="CLI" value="Interfaz CLI (Terminal)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#34495e;fontColor=#ffffff;strokeColor=#2c3e50;fontStyle=1" parent="1" vertex="1">
+                    <mxGeometry x="180" y="250" width="140" height="60" as="geometry"/>
+                </mxCell>
+                <mxCell id="StellaBox" value="Entorno de Ejecución (Stella Arolit)" style="swimlane;whiteSpace=wrap;html=1;startSize=23;" parent="1" vertex="1">
+                    <mxGeometry x="380" y="80" width="400" height="400" as="geometry"/>
+                </mxCell>
+                <mxCell id="Menu" value="Gestor Bienvenida / Idioma" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#34495e;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="20" y="60" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="Apuntes" value="Gestor Notas (Markdown)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#34495e;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="20" y="320" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="Router" value="Enrutador (Cognición)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9b59b6;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="220" y="60" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="RAG" value="Motor RAG" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9b59b6;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="220" y="140" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="SQL" value="SQLite FTS5" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e74c3c;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="120" y="210" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="KWX" value="Kiwix ZIMs" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e74c3c;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="310" y="210" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="Ollama" value="Ollama (IA)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#9b59b6;fontColor=#ffffff;" parent="StellaBox" vertex="1">
+                    <mxGeometry x="220" y="340" width="160" height="40" as="geometry"/>
+                </mxCell>
+                <mxCell id="e4" parent="StellaBox" source="Menu" target="Router" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e5" parent="StellaBox" source="Router" target="RAG" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e6" parent="StellaBox" source="RAG" target="SQL" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e7" parent="StellaBox" source="RAG" target="KWX" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e8" parent="StellaBox" source="SQL" target="Ollama" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e9" parent="StellaBox" source="KWX" target="Ollama" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="HD" value="Disco Duro (/docs)" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#e74c3c;fontColor=#ffffff;" parent="1" vertex="1">
+                    <mxGeometry x="210" y="400" width="80" height="80" as="geometry"/>
+                </mxCell>
+                <mxCell id="e1" parent="1" source="U" target="CLI" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e2" parent="1" source="CLI" target="Menu" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e3" parent="1" source="CLI" target="Apuntes" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+                <mxCell id="e10" parent="1" source="Ollama" target="CLI" edge="1">
+                    <mxGeometry relative="1" as="geometry">
+                        <Array as="points">
+                            <mxPoint x="680" y="420"/>
+                            <mxPoint x="680" y="280"/>
+                        </Array>
+                    </mxGeometry>
+                </mxCell>
+                <mxCell id="e11" parent="1" source="Apuntes" target="HD" edge="1">
+                    <mxGeometry relative="1" as="geometry"/>
+                </mxCell>
+            </root>
+        </mxGraphModel>
+    </diagram>
+</mxfile>

@@ -4,8 +4,30 @@
     "[python]": {
         "editor.defaultFormatter": "ms-python.black-formatter"
     },
+    "python.linting.enabled": true,
+    "python.linting.ruffEnabled": true,
+    "[json]": {
+        "editor.defaultFormatter": "vscode.json-language-features"
+    },
     "files.exclude": {
         "**/__pycache__": true,
-        "**/*.pyc": true
-    }
+        "**/*.pyc": true,
+        "**/*.db": false
+    },
+    "path-intellisense.extensionOnImport": true,
+    "path-intellisense.mappings": {
+        "/": "${workspaceFolder}"
+    },
+    "sqltools.connections": [
+        {
+            "name": "Base de Datos M.A.R.I.A.",
+            "driver": "SQLite",
+            "database": "${env:HOME}/Biblioteca_Privada/indice_personal.db"
+        }
+    ],
+    "markdownlint.config": {
+        "MD013": false,
+        "MD033": false
+    },
+    "todo-tree.ripgrep.ripgrep": "/usr/bin/rg"
 }
