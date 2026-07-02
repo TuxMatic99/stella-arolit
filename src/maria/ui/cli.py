@@ -7,8 +7,10 @@ Mantiene el bucle infinito de chat e intercepta los comandos de estudio.
 import sys
 from maria.core.notebook import guardar_nota_markdown, exportar_conversacion_txt
 from maria.ollama.prefrontal import resumir_texto
+from maria.core.orquestador import procesar_consulta_completa
 
 # Códigos de color ANSI
+# ... resto de tu código ...
 C_HUMAN = "\033[96m"  # Cyan
 C_MARIA = "\033[93m"  # Yellow
 C_GREEN = "\033[92m"  # Verde (Éxito)
@@ -98,18 +100,16 @@ def iniciar_bucle_chat(configuracion: dict) -> None:
                 continue
 
             # =======================================================
-            # FLUJO NORMAL DE CONVERSACIÓN
+            # FLUJO NORMAL DE CONVERSACIÓN (Llamada al Orquestador)
             # =======================================================
             historial_sesion.append(("Usuario", entrada))
             ultimo_texto = entrada
 
-            # (El Orquestador real se conectará en la Fase 5)
-            respuesta_simulada = (
-                f"Recibido: '{entrada}'. (Cerebro IA inactivo hasta Fase 5)"
-            )
-            print(f"\n{C_MARIA}Stella Arolit:{C_RESET} {respuesta_simulada}\n")
+            # Llamada real al cerebro LLM
+            respuesta_ia, fuentes = procesar_consulta_completa(entrada)
 
-            historial_sesion.append(("Stella", respuesta_simulada))
+            # Guardamos la respuesta real en el historial
+            historial_sesion.append(("Stella", respuesta_ia))
 
         except KeyboardInterrupt:
             print(
