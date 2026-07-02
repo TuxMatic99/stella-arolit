@@ -1,76 +1,118 @@
 # -*- coding: utf-8 -*-
 """
 Interfaz de Línea de Comandos (CLI) interactiva.
-Mantiene el bucle infinito de chat (Usuario <-> M.A.R.I.A.)
+Mantiene el bucle infinito de chat e intercepta los comandos de estudio.
 """
 
 import sys
+from maria.core.notebook import guardar_nota_markdown, exportar_conversacion_txt
+from maria.ollama.prefrontal import resumir_texto
 
-# Códigos de color ANSI para distinguir al humano de la IA
+# Códigos de color ANSI
 C_HUMAN = "\033[96m"  # Cyan
 C_MARIA = "\033[93m"  # Yellow
+C_GREEN = "\033[92m"  # Verde (Éxito)
 C_RESET = "\033[0m"
 C_BOLD = "\033[1m"
 
 
 def iniciar_bucle_chat(configuracion: dict) -> None:
-    """
-    Inicia la sesión de terminal interactiva.
-    Atrapa los comandos especiales (/ayuda, /salir) o envía la pregunta al Orquestador.
-    """
+    """Inicia la sesión interactiva con soporte para comandos de estudio."""
     idioma = configuracion.get("idioma_global", "es")
 
     saludos = {
-        "es": "Sesión iniciada. Escribe '/ayuda' para ver comandos o '/salir' para terminar.",
-        "en": "Session started. Type '/ayuda' for commands or '/salir' to exit.",
-        "fr": "Session commencée. Tapez '/ayuda' pour les commandes ou '/salir' pour quitter.",
+        "es": "Sesión iniciada. Escribe '/ayuda' para ver comandos.",
+        "en": "Session started. Type '/ayuda' for commands.",
+        "fr": "Session commencée. Tapez '/ayuda' pour les commandes.",
     }
-    mensaje_saludo = saludos.get(idioma, saludos["es"])
+    print(f"{C_BOLD}{saludos.get(idioma, saludos['es'])}{C_RESET}\n")
 
-    print(f"{C_BOLD}{mensaje_saludo}{C_RESET}\n")
+    historial_sesion = []
+    ultimo_texto = ""  # Se usará como objetivo para el comando /resumen
 
     while True:
         try:
-            # El input que ve el usuario en la terminal
             entrada = input(
                 f"{C_HUMAN}┌─[Tuxmatic@Laboratorio]─(Pregunta)\n└─> {C_RESET}"
             ).strip()
 
-            # 1. Filtro de comandos vacíos
             if not entrada:
                 continue
 
-            # 2. Interceptador de Comandos del Sistema Operativo
-            if entrada.lower() in ["/salir", "/exit", "salir", "exit"]:
+            # =======================================================
+            # INTERCEPTADOR DE COMANDOS ESPECIALES
+            # =======================================================
+            if entrada.lower() in ["/salir", "/exit", "salir"]:
                 print(
                     f"\n{C_MARIA}Apagando núcleo cognitivo... Hasta pronto, Director.{C_RESET}"
                 )
                 sys.exit(0)
 
             elif entrada.lower() == "/ayuda":
-                print("\n📚 COMANDOS DEL SISTEMA:")
+                print(f"\n{C_GREEN}📚 COMANDOS DEL SISTEMA DE ESTUDIO:{C_RESET}")
+                print("  /nota [texto]  -> Guarda una idea como apunte Markdown.")
                 print(
-                    "  /nota [texto]  -> Guarda una nota en formato Markdown en tu disco."
+                    "  /guardar       -> Exporta toda la charla actual a un archivo TXT."
                 )
-                print("  /salir         -> Apaga el sistema de forma segura.")
                 print(
-                    "  (Cualquier otro texto se procesará como una consulta a la IA)\n"
+                    "  /resumen       -> Sintetiza tu última entrada usando TinyLlama."
                 )
+                print("  /salir         -> Apaga el sistema.\n")
                 continue
 
-            # 3. Flujo normal: Enviar pregunta al Core (Orquestador)
-            # NOTA: Comentado temporalmente hasta que creemos el Orquestador en la Fase 4
-            # print(f"\n{C_MARIA}[Orquestador] Procesando consulta en dominio...{C_RESET}\n")
-            # orquestador.procesar_pregunta(entrada)
+            elif entrada.lower().startswith("/nota"):
+                contenido_nota = entrada[5:].strip()
+                if contenido_nota:
+                    ruta = guardar_nota_markdown(contenido_nota)
+                    print(f"\n{C_GREEN}✅ Nota guardada en: {ruta}{C_RESET}\n")
+                    ultimo_texto = contenido_nota
+                else:
+                    print(
+                        f"\n{C_MARIA}⚠️ Uso correcto: /nota [escribe aquí tu idea]{C_RESET}\n"
+                    )
+                continue
 
-            # Simulación temporal para la Fase 3
-            print(
-                f"\n{C_MARIA}Stella Arolit:{C_RESET} Has dicho: '{entrada}'. (El motor RAG se conectará en la Fase 4)\n"
+            elif entrada.lower() == "/guardar":
+                if not historial_sesion:
+                    print(
+                        f"\n{C_MARIA}⚠️ El historial está vacío. No hay nada que guardar.{C_RESET}\n"
+                    )
+                else:
+                    ruta = exportar_conversacion_txt(historial_sesion)
+                    print(
+                        f"\n{C_GREEN}💾 Charla exportada con éxito en: {ruta}{C_RESET}\n"
+                    )
+                continue
+
+            elif entrada.lower() == "/resumen":
+                if not ultimo_texto:
+                    print(
+                        f"\n{C_MARIA}⚠️ No hay un texto previo válido para resumir.{C_RESET}\n"
+                    )
+                else:
+                    print(
+                        f"\n{C_MARIA}[TinyLlama] Sintetizando última entrada...{C_RESET}"
+                    )
+                    sintesis = resumir_texto(ultimo_texto)
+                    print(f"{C_GREEN}✏️ Resumen: {sintesis}{C_RESET}\n")
+                continue
+
+            # =======================================================
+            # FLUJO NORMAL DE CONVERSACIÓN
+            # =======================================================
+            historial_sesion.append(("Usuario", entrada))
+            ultimo_texto = entrada
+
+            # (El Orquestador real se conectará en la Fase 5)
+            respuesta_simulada = (
+                f"Recibido: '{entrada}'. (Cerebro IA inactivo hasta Fase 5)"
             )
+            print(f"\n{C_MARIA}Stella Arolit:{C_RESET} {respuesta_simulada}\n")
+
+            historial_sesion.append(("Stella", respuesta_simulada))
 
         except KeyboardInterrupt:
-            # Atrapa el Ctrl+C para que no salga un error feo de Python rojo en la pantalla
             print(
-                f"\n\n{C_MARIA}[!] Interrupción manual (Ctrl+C) detectada. Apagando sistema...{C_RESET}"
+                f"\n\n{C_MARIA}[!] Interrupción manual (Ctrl+C). Apagando sistema...{C_RESET}"
             )
             sys.exit(0)
