@@ -31,7 +31,7 @@ def resumir_texto(texto: str) -> str:
             OLLAMA_API_URL, data=json.dumps(payload).encode("utf-8"), method="POST"
         )
         res_data = json.loads(
-            urllib.request.urlopen(req, timeout=45).read().decode("utf-8")
+            urllib.request.urlopen(req, timeout=500).read().decode("utf-8")
         )
         return res_data.get("response", "").strip()
     except urllib.error.URLError:

@@ -54,7 +54,7 @@ def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
             "es",
             ["wikipedia_es", "wikiversity_es", "wikibooks_es"],
             AGENTE_PESADO,
-            0.45,
+            0.6,
         )
 
     # 2. Ciencias Exactas (Búsqueda en inglés recomendada por calidad de fuentes)
@@ -71,34 +71,34 @@ def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
             "astronomía",
         ]
     ):
-        return "CIENCIA", "en", ["wikipedia_en", "wikiversity_en"], AGENTE_PESADO, 0.3
+        return "CIENCIA", "en", ["wikipedia_en", "wikiversity_en"], AGENTE_PESADO, 0.6
 
     # 3. Informática de Sistemas
     if any(w in q for w in ["tcp", "ip", "dns", "protocolo", "red", "redes", "router"]):
-        return "REDES", "en", ["stackoverflow.com_en", "wikipedia_es"], AGENTE_LITE, 0.2
+        return "REDES", "en", ["stackoverflow.com_en", "wikipedia_es"], AGENTE_LITE, 0.6
 
     if any(w in q for w in ["linux", "terminal", "comando", "bash", "ubuntu"]):
-        return "LINUX", "es", ["es.stackoverflow.com_mul", "ubuntu"], AGENTE_LITE, 0.2
+        return "LINUX", "es", ["es.stackoverflow.com_mul", "ubuntu"], AGENTE_LITE, 0.6
 
     # 4. Programación y Bases de Datos
     if any(w in q for w in ["sql", "mysql", "mongodb", "base de datos"]):
-        return "BASE_DATOS", "en", ["stackoverflow.com_en"], AGENTE_PREFRONTAL, 0.2
+        return "BASE_DATOS", "en", ["stackoverflow.com_en"], AGENTE_PREFRONTAL, 0.6
 
     if any(w in q for w in ["python", "java", "código", "html", "css", "javascript"]):
-        return "PROGRAMACION", "es", ["es.stackoverflow.com_mul"], AGENTE_LITE, 0.2
+        return "PROGRAMACION", "es", ["es.stackoverflow.com_mul"], AGENTE_LITE, 0.6
 
     # 5. Oficios y Reparación (Baja creatividad, modelo rápido)
     if any(w in q for w in ["reparar", "motor", "hardware", "soldar", "mecanismo"]):
-        return "MECANICA", "es", ["ifixit_es", "wikipedia_es"], AGENTE_PREFRONTAL, 0.2
+        return "MECANICA", "es", ["ifixit_es", "wikipedia_es"], AGENTE_PREFRONTAL, 0.6
 
     # 6. Arte y Cultura
     if any(
         w in q for w in ["libro", "novela", "literatura", "arte", "pintura", "poesía"]
     ):
-        return "CULTURA", "es", ["gutenberg_es", "wikipedia_es"], AGENTE_PESADO, 0.4
+        return "CULTURA", "es", ["gutenberg_es", "wikipedia_es"], AGENTE_PESADO, 0.6
 
     # 7. Fallback General (El comodín)
-    return "GENERAL", "es", ["wikipedia_es", "wikibooks_es"], AGENTE_LITE, 0.3
+    return "GENERAL", "es", ["wikipedia_es", "wikibooks_es"], AGENTE_LITE, 0.6
 
 
 def traducir_termino(termino: str, idioma_destino: str) -> str:

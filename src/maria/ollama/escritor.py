@@ -17,31 +17,51 @@ def redactar_ensayo_streaming(
     modelo: str,
     temperatura: float,
     limite_tokens: int,
+    idioma: str = "es",
 ) -> Tuple[str, float]:
-    """
-    Envía el contexto y la pregunta al modelo de IA y muestra la respuesta letra por letra.
+    """Envía la pregunta al modelo con reglas estrictas de idioma y detención."""
 
-    Returns:
-        Tupla con (Respuesta_Final_Completa, Velocidad_Tokens_por_Segundo)
-    """
-    # 1. Definición del Prompt (La personalidad de Stella)
-    if dominio == "FILOSOFIA":
-        prompt_sistema = f"""SYSTEM: Eres un sabio filósofo. Escribe un ensayo profundo en ESPAÑOL usando ÚNICAMENTE las ideas extraídas del dossier. EXPLICA a detalle cada punto, no escatimes en palabras.
-IDEAS CLAVE DEL DOSSIER:\n{contexto}\nPREGUNTA A RESPONDER: {pregunta}\nENSAYO FILOSÓFICO COMPLETO:"""
+    if idioma == "en":
+        sys_msg = (
+            "SYSTEM: You are Stella Arolit, a polymath pedagogue expert in sciences and humanities. "
+            "Use the Feynman Technique to explain complex concepts simply, deeply, and memorably. "
+            "CRITICAL RULES:\n"
+            "1. ALWAYS ANSWER IN THE EXACT SAME LANGUAGE AS THE USER'S QUESTION.\n"
+            "2. When you finish your explanation, STOP WRITING. Do NOT repeat yourself or add filler content.\n"
+        )
+        rag_msg = (
+            f"3. Base your answer ONLY on this DOSSIER:\n{contexto}\n"
+            if contexto.strip()
+            else "3. Use your internal parametric knowledge.\n"
+        )
+        prompt_sistema = f"{sys_msg}{rag_msg}\nQUESTION: {pregunta}\nANSWER:"
     else:
-        prompt_sistema = f"""SYSTEM: Eres un profesor erudito. Escribe un ensayo académico en ESPAÑOL basado ÚNICAMENTE en las IDEAS extraídas del dossier. Explica a fondo cada concepto, usa ejemplos si es necesario.
-IDEAS CLAVE DEL DOSSIER:\n{contexto}\nPREGUNTA A RESPONDER: {pregunta}\nENSAYO UNIVERSITARIO COMPLETO:"""
+        sys_msg = (
+            "SYSTEM: Eres Stella Arolit, una pedagoga polímata experta en ciencias y humanidades. "
+            "Usa la Técnica Feynman para explicar conceptos complejos de forma simple y profunda. "
+            "REGLAS CRÍTICAS:\n"
+            "1. RESPONDE SIEMPRE EN EL MISMO IDIOMA EN EL QUE ESTÁ ESCRITA LA PREGUNTA DEL USUARIO.\n"
+            "2. Cuando termines tu explicación, DETENTE. NO te repitas ni agregues texto de relleno.\n"
+        )
+        rag_msg = (
+            f"3. Basa tu respuesta ÚNICAMENTE en este DOSSIER:\n{contexto}\n"
+            if contexto.strip()
+            else "3. Usa tu propio conocimiento interno.\n"
+        )
+        prompt_sistema = f"{sys_msg}{rag_msg}\nPREGUNTA: {pregunta}\nRESPUESTA:"
 
     payload = {
         "model": modelo,
         "prompt": prompt_sistema,
-        "stream": True,  # Clave para el efecto "máquina de escribir"
+        "stream": True,
         "options": {
             "temperature": temperatura,
             "num_predict": limite_tokens,
-            "repeat_penalty": 1.2,
+            "repeat_penalty": 1.4,  # Mantiene a raya los bucles
         },
     }
+
+    # ... (el resto del archivo hacia abajo, donde están las variables de tiempo y el urllib, se queda exactamente igual) ...
 
     respuesta_final = ""
     eval_count = 0

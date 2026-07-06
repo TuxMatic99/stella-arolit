@@ -16,6 +16,8 @@ MEMORIA_DIR = DATA_DIR / "memoria"
 
 # Aseguramos que las carpetas de datos existan al arrancar
 MEMORIA_DIR.mkdir(parents=True, exist_ok=True)
+NOTES_DIR = BASE_DIR / "docs" / "apuntes"
+NOTES_DIR.mkdir(parents=True, exist_ok=True)
 
 # Rutas de Bases de Datos y Diccionarios
 SQLITE_DB = Path.home() / "Biblioteca_Privada" / "indice_personal.db"
@@ -34,13 +36,15 @@ OLLAMA_API_URL = "http://localhost:11434/api/generate"
 # Modelos disponibles en el hardware
 AGENTE_PREFRONTAL = "tinyllama:latest"  # Tareas lógicas y resúmenes (Rapidez)
 AGENTE_ESCRITOR = "gemma2:2b"  # Ensayos y redacción (Profundidad)
+AGENTE_PESADO = AGENTE_ESCRITOR  # Enlace de compatibilidad para el enrutador
 AGENTE_LITE = "qwen2.5:lite"  # Respaldo multipropósito
+AGENTE_COMPACTO = "smollm2:1.7b"  # Equilibrio velocidad/comprensión
 
 # Parámetros de Inferencia de Hardware Modesto
-MAX_TOKENS_BREVE = 300
-MAX_TOKENS_NORMAL = 600
-MAX_TOKENS_EXTENSO = 1000
-MAX_TOKENS_MAXIMO = 1500
+MAX_TOKENS_BREVE = 800
+MAX_TOKENS_NORMAL = 1000
+MAX_TOKENS_EXTENSO = 2000
+MAX_TOKENS_MAXIMO = 5000
 
 # ==============================================================================
 # ⚙️ REGLAS DE RECUPERACIÓN (RAG)

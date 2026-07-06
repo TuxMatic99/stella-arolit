@@ -5,73 +5,202 @@ Mantiene el bucle infinito de chat e intercepta los comandos de estudio.
 """
 
 import sys
+import readline  # noqa: F401
 from maria.core.notebook import guardar_nota_markdown, exportar_conversacion_txt
 from maria.ollama.prefrontal import resumir_texto
 from maria.core.orquestador import procesar_consulta_completa
+from maria.config import ARCHIVO_CACHE
+from maria.utils.helpers import cargar_json, guardar_json
 
 # Códigos de color ANSI
-# ... resto de tu código ...
 C_HUMAN = "\033[96m"  # Cyan
 C_MARIA = "\033[93m"  # Yellow
-C_GREEN = "\033[92m"  # Verde (Éxito)
+C_GREEN = "\033[92m"  # Verde
 C_RESET = "\033[0m"
 C_BOLD = "\033[1m"
+C_DIM = "\033[90m"  # Gris para ejemplos
+
+
+def _imprimir_ayuda(idioma: str) -> None:
+    """Imprime el manual de usuario detallado."""
+    if idioma == "en":
+        print(f"\n{C_GREEN}{C_BOLD}📚 STELLA AROLIT - USER MANUAL{C_RESET}")
+        print("-" * 50)
+        print(f"{C_BOLD}1. Note Taking & Export:{C_RESET}")
+        print(
+            "  /nota [text]      Saves an idea to your hard drive in Markdown format."
+        )
+        print(
+            f"                    {C_DIM}Example: /nota I need to research quantum physics tomorrow.{C_RESET}"
+        )
+        print(
+            "  /resumen          Uses TinyLlama to quickly summarize your last note/input."
+        )
+        print(
+            "  /guardar          Exports your entire current conversation to a TXT file."
+        )
+
+        print(f"\n{C_BOLD}2. Brain Control (Models):{C_RESET}")
+        print("  /modelo [name]    Forces Stella to use a specific AI model.")
+        print(f"                    {C_DIM}Example: /modelo smollm2:1.7b{C_RESET}")
+        print("  /modelo auto      Returns decision-making power to the Auto Router.")
+
+        print(f"\n{C_BOLD}3. Knowledge Source:{C_RESET}")
+        print(
+            "  /fuente auto      (Default) Searches PDFs first, then Kiwix if needed."
+        )
+        print("  /fuente apuntes   Forces searching ONLY in your local PDFs.")
+        print("  /fuente kiwix     Forces searching ONLY in the offline Wikipedia.")
+        print(
+            "  /fuente ia        Bypasses local files; uses the AI's internal parametric memory."
+        )
+
+        print(f"\n{C_BOLD}4. System Preferences:{C_RESET}")
+        print("  /idioma en        Sets the system language to English.")
+        print("  /idioma es        Sets the system language to Spanish.")
+        print("  /salir            Safely shuts down the cognitive core.\n")
+    else:
+        print(f"\n{C_GREEN}{C_BOLD}📚 STELLA AROLIT - MANUAL DE USUARIO{C_RESET}")
+        print("-" * 50)
+        print(f"{C_BOLD}1. Toma de Notas y Exportación:{C_RESET}")
+        print(
+            "  /nota [texto]     Guarda tu idea en el disco duro en formato Markdown."
+        )
+        print(
+            f"                    {C_DIM}Ejemplo: /nota Debo investigar sobre física cuántica mañana.{C_RESET}"
+        )
+        print(
+            "  /resumen          Usa TinyLlama para crear un resumen rápido de tu última nota."
+        )
+        print("  /guardar          Exporta toda tu charla actual a un archivo TXT.")
+
+        print(f"\n{C_BOLD}2. Control de Cerebros (Modelos):{C_RESET}")
+        print("  /modelo [nombre]  Fuerza a Stella a usar un modelo de IA específico.")
+        print(f"                    {C_DIM}Ejemplo: /modelo smollm2:1.7b{C_RESET}")
+        print(
+            "  /modelo auto      Le devuelve el control de decisión al Enrutador Automático."
+        )
+
+        print(f"\n{C_BOLD}3. Fuente de Conocimiento:{C_RESET}")
+        print(
+            "  /fuente auto      (Por defecto) Busca primero en tus PDFs, luego en Kiwix."
+        )
+        print(
+            "  /fuente apuntes   Fuerza la búsqueda ÚNICAMENTE en tus apuntes locales."
+        )
+        print(
+            "  /fuente kiwix     Fuerza la búsqueda ÚNICAMENTE en la enciclopedia offline."
+        )
+        print(
+            "  /fuente ia        Ignora los archivos; usa el conocimiento interno (memoria) de la IA."
+        )
+
+        print(f"\n{C_BOLD}4. Preferencias del Sistema:{C_RESET}")
+        print("  /idioma es        Cambia el idioma del sistema a Español.")
+        print("  /idioma en        Cambia el idioma del sistema a Inglés.")
+        print("  /salir            Apaga el núcleo cognitivo de forma segura.\n")
 
 
 def iniciar_bucle_chat(configuracion: dict) -> None:
-    """Inicia la sesión interactiva con soporte para comandos de estudio."""
-    idioma = configuracion.get("idioma_global", "es")
+    """Inicia la sesión interactiva con soporte dinámico de idiomas y fuentes."""
+    idioma_actual = configuracion.get("idioma_global", "es")
 
     saludos = {
-        "es": "Sesión iniciada. Escribe '/ayuda' para ver comandos.",
-        "en": "Session started. Type '/ayuda' for commands.",
-        "fr": "Session commencée. Tapez '/ayuda' pour les commandes.",
+        "es": "Sesión iniciada. Escribe '/ayuda' para ver el manual de comandos.",
+        "en": "Session started. Type '/ayuda' to read the command manual.",
     }
-    print(f"{C_BOLD}{saludos.get(idioma, saludos['es'])}{C_RESET}\n")
+    print(f"{C_BOLD}{saludos.get(idioma_actual, saludos['es'])}{C_RESET}\n")
 
     historial_sesion = []
-    ultimo_texto = ""  # Se usará como objetivo para el comando /resumen
+    ultimo_texto = ""
+    modelo_forzado = None
+    fuente_forzada = "auto"
 
     while True:
         try:
+            prompt_texto = "Pregunta" if idioma_actual == "es" else "Question"
             entrada = input(
-                f"{C_HUMAN}┌─[Tuxmatic@Laboratorio]─(Pregunta)\n└─> {C_RESET}"
+                f"{C_HUMAN}┌─[Tuxmatic@Laboratorio]─({prompt_texto})\n└─> {C_RESET}"
             ).strip()
 
             if not entrada:
                 continue
 
-            # =======================================================
-            # INTERCEPTADOR DE COMANDOS ESPECIALES
-            # =======================================================
             if entrada.lower() in ["/salir", "/exit", "salir"]:
-                print(
-                    f"\n{C_MARIA}Apagando núcleo cognitivo... Hasta pronto, Director.{C_RESET}"
+                despedida = (
+                    "Apagando núcleo cognitivo... Hasta pronto."
+                    if idioma_actual == "es"
+                    else "Shutting down cognitive core... See you soon."
                 )
+                print(f"\n{C_MARIA}{despedida}{C_RESET}")
                 sys.exit(0)
 
-            elif entrada.lower() == "/ayuda":
-                print(f"\n{C_GREEN}📚 COMANDOS DEL SISTEMA DE ESTUDIO:{C_RESET}")
-                print("  /nota [texto]  -> Guarda una idea como apunte Markdown.")
-                print(
-                    "  /guardar       -> Exporta toda la charla actual a un archivo TXT."
-                )
-                print(
-                    "  /resumen       -> Sintetiza tu última entrada usando TinyLlama."
-                )
-                print("  /salir         -> Apaga el sistema.\n")
+            elif entrada.lower() in ["/ayuda", "/help"]:
+                _imprimir_ayuda(idioma_actual)
+                continue
+
+            elif entrada.lower().startswith("/idioma"):
+                nuevo_idioma = entrada[8:].strip().lower()
+                if nuevo_idioma in ["es", "en"]:
+                    idioma_actual = nuevo_idioma
+                    cache_data = cargar_json(ARCHIVO_CACHE)
+                    cache_data["preferencias"]["idioma_global"] = nuevo_idioma
+                    guardar_json(ARCHIVO_CACHE, cache_data)
+                    msg = (
+                        "✅ Idioma cambiado a Español."
+                        if nuevo_idioma == "es"
+                        else "✅ Language switched to English."
+                    )
+                    print(f"\n{C_GREEN}{msg}{C_RESET}\n")
+                else:
+                    print(f"\n{C_MARIA}⚠️ Uso: /idioma es | /idioma en{C_RESET}\n")
+                continue
+
+            elif entrada.lower().startswith("/modelo"):
+                nuevo_modelo = entrada[7:].strip()
+                if nuevo_modelo.lower() == "auto" or not nuevo_modelo:
+                    modelo_forzado = None
+                    msg = (
+                        "🔄 Control devuelto al Enrutador Automático."
+                        if idioma_actual == "es"
+                        else "🔄 Control returned to Auto Router."
+                    )
+                    print(f"\n{C_GREEN}{msg}{C_RESET}\n")
+                else:
+                    modelo_forzado = nuevo_modelo
+                    msg = (
+                        f"🔒 Modelo forzado a: {modelo_forzado}"
+                        if idioma_actual == "es"
+                        else f"🔒 Model forced to: {modelo_forzado}"
+                    )
+                    print(f"\n{C_GREEN}{msg}{C_RESET}\n")
+                continue
+
+            elif entrada.lower().startswith("/fuente"):
+                nueva_fuente = entrada[8:].strip().lower()
+                if nueva_fuente in ["auto", "apuntes", "kiwix", "ia", "internet"]:
+                    fuente_forzada = nueva_fuente
+                    msg = (
+                        f"🔍 Fuente forzada a: {fuente_forzada.upper()}"
+                        if idioma_actual == "es"
+                        else f"🔍 Source forced to: {fuente_forzada.upper()}"
+                    )
+                    print(f"\n{C_GREEN}{msg}{C_RESET}\n")
+                else:
+                    print(
+                        f"\n{C_MARIA}⚠️ Uso: /fuente [auto | apuntes | kiwix | ia | internet]{C_RESET}\n"
+                    )
                 continue
 
             elif entrada.lower().startswith("/nota"):
-                contenido_nota = entrada[5:].strip()
-                if contenido_nota:
-                    ruta = guardar_nota_markdown(contenido_nota)
+                contenido = entrada[5:].strip()
+                if contenido:
+                    ruta = guardar_nota_markdown(contenido)
                     print(f"\n{C_GREEN}✅ Nota guardada en: {ruta}{C_RESET}\n")
-                    ultimo_texto = contenido_nota
+                    ultimo_texto = contenido
+                    historial_sesion.append(("Usuario (Nota)", contenido))
                 else:
-                    print(
-                        f"\n{C_MARIA}⚠️ Uso correcto: /nota [escribe aquí tu idea]{C_RESET}\n"
-                    )
+                    print(f"\n{C_MARIA}⚠️ Vacío / Empty{C_RESET}\n")
                 continue
 
             elif entrada.lower() == "/guardar":
@@ -81,38 +210,40 @@ def iniciar_bucle_chat(configuracion: dict) -> None:
                     )
                 else:
                     ruta = exportar_conversacion_txt(historial_sesion)
-                    print(
-                        f"\n{C_GREEN}💾 Charla exportada con éxito en: {ruta}{C_RESET}\n"
-                    )
+                    print(f"\n{C_GREEN}💾 Charla exportada en: {ruta}{C_RESET}\n")
                 continue
 
             elif entrada.lower() == "/resumen":
-                if not ultimo_texto:
+                if ultimo_texto:
+                    print(f"\n{C_MARIA}[TinyLlama] Procesando...{C_RESET}")
                     print(
-                        f"\n{C_MARIA}⚠️ No hay un texto previo válido para resumir.{C_RESET}\n"
+                        f"{C_GREEN}✏️ Resumen: {resumir_texto(ultimo_texto)}{C_RESET}\n"
                     )
                 else:
-                    print(
-                        f"\n{C_MARIA}[TinyLlama] Sintetizando última entrada...{C_RESET}"
-                    )
-                    sintesis = resumir_texto(ultimo_texto)
-                    print(f"{C_GREEN}✏️ Resumen: {sintesis}{C_RESET}\n")
+                    print(f"\n{C_MARIA}⚠️ Nada que resumir.{C_RESET}\n")
                 continue
 
             # =======================================================
-            # FLUJO NORMAL DE CONVERSACIÓN (Llamada al Orquestador)
+            # FLUJO NORMAL DE CONVERSACIÓN Y RAG
             # =======================================================
             historial_sesion.append(("Usuario", entrada))
             ultimo_texto = entrada
 
-            # Llamada real al cerebro LLM
-            respuesta_ia, fuentes = procesar_consulta_completa(entrada)
+            # ATENCIÓN: Llamamos al orquestador con todas las variables de contexto
+            respuesta_ia, fuentes = procesar_consulta_completa(
+                entrada, modelo_forzado, idioma_actual, fuente_forzada
+            )
 
-            # Guardamos la respuesta real en el historial
             historial_sesion.append(("Stella", respuesta_ia))
 
         except KeyboardInterrupt:
+            # Ya no cerramos el programa, solo abortamos la acción actual
             print(
-                f"\n\n{C_MARIA}[!] Interrupción manual (Ctrl+C). Apagando sistema...{C_RESET}"
+                f"\n\n{C_MARIA}[!] Operación cancelada. Regresando al inicio...{C_RESET}"
             )
+            continue
+
+        except EOFError:
+            # Ctrl+D sí apagará el sistema
+            print(f"\n{C_MARIA}Apagando núcleo cognitivo...{C_RESET}")
             sys.exit(0)
