@@ -69,9 +69,13 @@ def deduplicar_y_filtrar_bm25(
         )
 
         if not es_redundante:
-            if len(oraciones_finales) < top_n:
-                oraciones_finales.append(candidata)
-                fuentes_finales.append(fuente_por_oracion[idx])
+            oraciones_finales.append(candidata)
+            fuentes_finales.append(fuente_por_oracion[idx])
+
+            # --- 🚨 FRENO DE MANO PARA AHORRAR CPU 🚨 ---
+            # Si ya llenamos nuestra cuota de fragmentos limpios, salimos del bucle
+            if len(oraciones_finales) >= top_n:
+                break
 
     contexto_final = " ".join(oraciones_finales)
 

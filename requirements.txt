@@ -1,0 +1,4 @@
+# Dependencias de Stella Arolit (v16.0+)
+# Motor de Recuperación y Deduplicación
+beautifulsoup4>=4.12.0
+rank-bm25>=0.2.2

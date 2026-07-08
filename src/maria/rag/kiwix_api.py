@@ -59,15 +59,31 @@ def buscar_en_kiwix(
                 xml_data = req.read()
                 items = ET.fromstring(xml_data).findall(".//item")
 
-                # Si encuentra artículos, toma el primero y extrae el texto limpio
+                # --- 🚨 EL GUARDIÁN DE RELEVANCIA (RESTAURADO) 🚨 ---
                 if items:
-                    href = items[0].find("link").text
+                    kw_set = set(palabras_clave.lower().split())
+                    articulo_valido = None
+
+                    # Iteramos por los 5 mejores resultados buscando el correcto
+                    for item in items[:5]:
+                        titulo = (item.findtext("title") or "").lower()
+                        # Intersección de conjuntos: Si hay al menos una palabra en común
+                        if kw_set & set(titulo.split()):
+                            articulo_valido = item
+                            break
+
+                    # Si el Guardián no validó ninguno, toma el primero por defecto para no crashear
+                    articulo_valido = articulo_valido or items[0]
+
+                    href = articulo_valido.find("link").text
                     url_articulo = f"http://127.0.0.1:8080{href}"
 
                     req_art = urllib.request.urlopen(
                         url_articulo, timeout=TIMEOUT_KIWIX
                     )
-                    html_content = req_art.read()
+
+                    # --- 🚨 CORRECCIÓN DE ENCODING (UTF-8) 🚨 ---
+                    html_content = req_art.read().decode("utf-8", errors="ignore")
 
                     # Extraer texto plano sin etiquetas HTML
                     texto_limpio = BeautifulSoup(html_content, "html.parser").get_text(

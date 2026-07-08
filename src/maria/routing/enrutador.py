@@ -1,13 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Enrutador Cognitivo de M.A.R.I.A.
-Analiza la intención de la pregunta y asigna los recursos correspondientes.
+Enrutador Cognitivo de M.A.R.I.A. (V16.1 - Matemático)
+Analiza la intención sumando puntuaciones por dominio.
 """
 
+import re
 from typing import Tuple, List
 from maria.config import AGENTE_PESADO, AGENTE_LITE, AGENTE_PREFRONTAL
 
-# Diccionario para traducciones técnicas forzadas al buscar en inglés
 MAPEO_TERMINOS = {
     "entrelazamiento cuántico": "quantum entanglement",
     "agujero negro": "black hole",
@@ -15,25 +15,9 @@ MAPEO_TERMINOS = {
     "fotosintesis": "photosynthesis",
 }
 
-
-def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
-    """
-    Determina la naturaleza de la pregunta basándose en heurísticas (palabras clave).
-
-    Returns:
-        Tupla conteniendo:
-        - Dominio (str): Ej. "FILOSOFIA", "CIENCIA".
-        - Idioma_Búsqueda (str): "es" o "en".
-        - ZIMs_Prioridad (List[str]): Lista de ZIMs a consultar en orden.
-        - Modelo_Asignado (str): El nombre del modelo Ollama a utilizar.
-        - Temperatura (float): Creatividad del modelo (0.0 a 1.0).
-    """
-    q = pregunta.lower()
-
-    # 1. Humanidades y Pensamiento Profundo (Requiere modelo pesado y alta creatividad)
-    if any(
-        w in q
-        for w in [
+DOMINIOS_CONFIG = {
+    "FILOSOFIA": (
+        [
             "filosófica",
             "filosofía",
             "epistemología",
@@ -47,20 +31,14 @@ def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
             "lógica",
             "razón",
             "conciencia",
-        ]
-    ):
-        return (
-            "FILOSOFIA",
-            "es",
-            ["wikipedia_es", "wikiversity_es", "wikibooks_es"],
-            AGENTE_PESADO,
-            0.6,
-        )
-
-    # 2. Ciencias Exactas (Búsqueda en inglés recomendada por calidad de fuentes)
-    if any(
-        w in q
-        for w in [
+        ],
+        "es",
+        ["wikipedia_es", "wikiversity_es", "wikibooks_es"],
+        AGENTE_PESADO,
+        0.6,
+    ),
+    "CIENCIA": (
+        [
             "cuántico",
             "física",
             "célula",
@@ -69,40 +47,76 @@ def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
             "ciencia",
             "química",
             "astronomía",
-        ]
-    ):
-        return "CIENCIA", "en", ["wikipedia_en", "wikiversity_en"], AGENTE_PESADO, 0.6
+        ],
+        "en",
+        ["wikipedia_en", "wikiversity_en"],
+        AGENTE_PESADO,
+        0.6,
+    ),
+    "REDES": (
+        ["tcp", "ip", "dns", "protocolo", "red", "redes", "router"],
+        "en",
+        ["stackoverflow.com_en", "wikipedia_es"],
+        AGENTE_LITE,
+        0.6,
+    ),
+    "LINUX": (
+        ["linux", "terminal", "comando", "bash", "ubuntu"],
+        "es",
+        ["es.stackoverflow.com_mul", "ubuntu"],
+        AGENTE_LITE,
+        0.6,
+    ),
+    "BASE_DATOS": (
+        ["sql", "mysql", "mongodb", "base de datos"],
+        "en",
+        ["stackoverflow.com_en"],
+        AGENTE_PREFRONTAL,
+        0.6,
+    ),
+    "PROGRAMACION": (
+        ["python", "java", "código", "html", "css", "javascript"],
+        "es",
+        ["es.stackoverflow.com_mul"],
+        AGENTE_LITE,
+        0.6,
+    ),
+    "MECANICA": (
+        ["reparar", "motor", "hardware", "soldar", "mecanismo"],
+        "es",
+        ["ifixit_es", "wikipedia_es"],
+        AGENTE_PREFRONTAL,
+        0.6,
+    ),
+    "CULTURA": (
+        ["libro", "novela", "literatura", "arte", "pintura", "poesía"],
+        "es",
+        ["gutenberg_es", "wikipedia_es"],
+        AGENTE_PESADO,
+        0.6,
+    ),
+}
 
-    # 3. Informática de Sistemas
-    if any(w in q for w in ["tcp", "ip", "dns", "protocolo", "red", "redes", "router"]):
-        return "REDES", "en", ["stackoverflow.com_en", "wikipedia_es"], AGENTE_LITE, 0.6
 
-    if any(w in q for w in ["linux", "terminal", "comando", "bash", "ubuntu"]):
-        return "LINUX", "es", ["es.stackoverflow.com_mul", "ubuntu"], AGENTE_LITE, 0.6
+def analizar_intencion(pregunta: str) -> Tuple[str, str, List[str], str, float]:
+    q = pregunta.lower()
+    puntuaciones = {dom: 0 for dom in DOMINIOS_CONFIG.keys()}
 
-    # 4. Programación y Bases de Datos
-    if any(w in q for w in ["sql", "mysql", "mongodb", "base de datos"]):
-        return "BASE_DATOS", "en", ["stackoverflow.com_en"], AGENTE_PREFRONTAL, 0.6
+    for dominio, (palabras, _, _, _, _) in DOMINIOS_CONFIG.items():
+        for palabra in palabras:
+            if re.search(rf"\b{re.escape(palabra)}\b", q):
+                puntuaciones[dominio] += 1
 
-    if any(w in q for w in ["python", "java", "código", "html", "css", "javascript"]):
-        return "PROGRAMACION", "es", ["es.stackoverflow.com_mul"], AGENTE_LITE, 0.6
+    mejor_dominio = max(puntuaciones, key=puntuaciones.get)
 
-    # 5. Oficios y Reparación (Baja creatividad, modelo rápido)
-    if any(w in q for w in ["reparar", "motor", "hardware", "soldar", "mecanismo"]):
-        return "MECANICA", "es", ["ifixit_es", "wikipedia_es"], AGENTE_PREFRONTAL, 0.6
+    if puntuaciones[mejor_dominio] == 0:
+        return "GENERAL", "es", ["wikipedia_es", "wikibooks_es"], AGENTE_LITE, 0.6
 
-    # 6. Arte y Cultura
-    if any(
-        w in q for w in ["libro", "novela", "literatura", "arte", "pintura", "poesía"]
-    ):
-        return "CULTURA", "es", ["gutenberg_es", "wikipedia_es"], AGENTE_PESADO, 0.6
-
-    # 7. Fallback General (El comodín)
-    return "GENERAL", "es", ["wikipedia_es", "wikibooks_es"], AGENTE_LITE, 0.6
+    _, idioma, zims, modelo, temp = DOMINIOS_CONFIG[mejor_dominio]
+    return mejor_dominio, idioma, zims, modelo, temp
 
 
 def traducir_termino(termino: str, idioma_destino: str) -> str:
-    """Si la heurística exige buscar en inglés, aplica la traducción dura."""
     if idioma_destino == "en":
         return MAPEO_TERMINOS.get(termino.lower(), termino)
     return termino

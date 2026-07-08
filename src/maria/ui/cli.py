@@ -30,25 +30,30 @@ def _imprimir_ayuda(idioma: str) -> None:
         print(
             "  /nota [text]      Saves an idea to your hard drive in Markdown format."
         )
+        print("  /n [text]         (Shortcut) Same as /nota.")
         print(
-            f"                    {C_DIM}Example: /nota I need to research quantum physics tomorrow.{C_RESET}"
+            f"                    {C_DIM}Example: /n I need to research quantum physics tomorrow.{C_RESET}"
         )
         print(
             "  /resumen          Uses TinyLlama to quickly summarize your last note/input."
         )
+        print("  /r                (Shortcut) Same as /resumen.")
         print(
             "  /guardar          Exports your entire current conversation to a TXT file."
         )
 
         print(f"\n{C_BOLD}2. Brain Control (Models):{C_RESET}")
         print("  /modelo [name]    Forces Stella to use a specific AI model.")
-        print(f"                    {C_DIM}Example: /modelo smollm2:1.7b{C_RESET}")
+        print("  /m [name]         (Shortcut) Same as /modelo.")
+        print(f"                    {C_DIM}Example: /m smollm2:1.7b{C_RESET}")
         print("  /modelo auto      Returns decision-making power to the Auto Router.")
+        print("  /limpiar          Clears the current conversation history from RAM.")
 
         print(f"\n{C_BOLD}3. Knowledge Source:{C_RESET}")
         print(
             "  /fuente auto      (Default) Searches PDFs first, then Kiwix if needed."
         )
+        print("  /f [source]       (Shortcut) Same as /fuente.")
         print("  /fuente apuntes   Forces searching ONLY in your local PDFs.")
         print("  /fuente kiwix     Forces searching ONLY in the offline Wikipedia.")
         print(
@@ -66,25 +71,32 @@ def _imprimir_ayuda(idioma: str) -> None:
         print(
             "  /nota [texto]     Guarda tu idea en el disco duro en formato Markdown."
         )
+        print("  /n [texto]        (Atajo) Igual que /nota.")
         print(
-            f"                    {C_DIM}Ejemplo: /nota Debo investigar sobre física cuántica mañana.{C_RESET}"
+            f"                    {C_DIM}Ejemplo: /n Debo investigar sobre física cuántica mañana.{C_RESET}"
         )
         print(
             "  /resumen          Usa TinyLlama para crear un resumen rápido de tu última nota."
         )
+        print("  /r                (Atajo) Igual que /resumen.")
         print("  /guardar          Exporta toda tu charla actual a un archivo TXT.")
 
-        print(f"\n{C_BOLD}2. Control de Cerebros (Modelos):{C_RESET}")
+        print(f"\n{C_BOLD}2. Control de Cerebros (Modelos & Memoria):{C_RESET}")
         print("  /modelo [nombre]  Fuerza a Stella a usar un modelo de IA específico.")
-        print(f"                    {C_DIM}Ejemplo: /modelo smollm2:1.7b{C_RESET}")
+        print("  /m [nombre]       (Atajo) Igual que /modelo.")
+        print(f"                    {C_DIM}Ejemplo: /m smollm2:1.7b{C_RESET}")
         print(
             "  /modelo auto      Le devuelve el control de decisión al Enrutador Automático."
+        )
+        print(
+            "  /limpiar          Borra el historial de la conversación actual de la memoria RAM."
         )
 
         print(f"\n{C_BOLD}3. Fuente de Conocimiento:{C_RESET}")
         print(
             "  /fuente auto      (Por defecto) Busca primero en tus PDFs, luego en Kiwix."
         )
+        print("  /f [fuente]       (Atajo) Igual que /fuente.")
         print(
             "  /fuente apuntes   Fuerza la búsqueda ÚNICAMENTE en tus apuntes locales."
         )
@@ -126,6 +138,20 @@ def iniciar_bucle_chat(configuracion: dict) -> None:
             if not entrada:
                 continue
 
+            # --- ⚡ INYECCIÓN DE ALIAS DINÁMICOS ---
+            alias_map = {
+                "/n ": "/nota ",
+                "/r": "/resumen",
+                "/m ": "/modelo ",
+                "/f ": "/fuente ",
+            }
+
+            # Revisa si la entrada empieza con algún alias y lo sustituye por el comando real
+            for alias, original in alias_map.items():
+                if entrada.lower().startswith(alias):
+                    entrada = entrada.replace(alias, original, 1)
+                    break
+
             if entrada.lower() in ["/salir", "/exit", "salir"]:
                 despedida = (
                     "Apagando núcleo cognitivo... Hasta pronto."
@@ -137,6 +163,17 @@ def iniciar_bucle_chat(configuracion: dict) -> None:
 
             elif entrada.lower() in ["/ayuda", "/help"]:
                 _imprimir_ayuda(idioma_actual)
+                continue
+
+            # --- 🧹 CONTROL DE MEMORIA: COMANDO /LIMPIAR ---
+            elif entrada.lower() == "/limpiar":
+                historial_sesion.clear()
+                msg = (
+                    "🧹 [Control de Memoria] El contexto ha sido purgado de la RAM. La IA ha olvidado la charla actual."
+                    if idioma_actual == "es"
+                    else "🧹 [Memory Control] Context purged from RAM. The AI has forgotten the current chat."
+                )
+                print(f"\n{C_GREEN}{msg}{C_RESET}\n")
                 continue
 
             elif entrada.lower().startswith("/idioma"):
@@ -211,6 +248,23 @@ def iniciar_bucle_chat(configuracion: dict) -> None:
                 else:
                     ruta = exportar_conversacion_txt(historial_sesion)
                     print(f"\n{C_GREEN}💾 Charla exportada en: {ruta}{C_RESET}\n")
+                continue
+
+            elif entrada.lower() == "/historial":
+                from maria.config import NOTES_DIR
+
+                archivos = list(NOTES_DIR.glob("*.txt"))
+                if archivos:
+                    print(f"\n{C_GREEN}📜 Historial de Charlas Exportadas:{C_RESET}")
+                    for i, arch in enumerate(archivos, 1):
+                        print(f"  {i}. {arch.name}")
+                    print(
+                        f"{C_DIM}(Tus ensayos están guardados en {NOTES_DIR}){C_RESET}\n"
+                    )
+                else:
+                    print(
+                        f"\n{C_MARIA}⚠️ No hay charlas exportadas aún. Usa /guardar primero.{C_RESET}\n"
+                    )
                 continue
 
             elif entrada.lower() == "/resumen":
